@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#2d4c6c"/>
+  <rect x="96" y="96" width="320" height="320" rx="48" fill="#fffdf8"/>
+  <text x="256" y="262" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="104" fill="#2d4c6c">is</text>
+  <rect x="150" y="282" width="212" height="14" rx="7" fill="#f2b632"/>
+  <text x="256" y="378" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="72" fill="#3f9a5a">-ing</text>
+</svg>

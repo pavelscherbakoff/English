@@ -1,0 +1,118 @@
+// Игра целиком в Chromium: предложения по одному, верные и неверные ответы, итог, история.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { open, close, state, stored, items, answer, wrong } = require('./helpers');
+const S = require('../sentences.js');
+
+test.after(close);
+
+test('10 верных ответов с первой попытки — 10 из 10 очков, игра в истории', async () => {
+  const p = await open();
+  await p.click('#start');
+  const list = await items(p);
+  assert.equal(list.length, 10);
+  for (let i = 0; i < 10; i++) {
+    assert.equal(await p.textContent('.progress span'), `Предложение ${i + 1} из 10`);
+    assert.equal(await p.textContent('.task .ru'), list[i].ru, 'русское предложение целиком');
+    assert.equal(await p.locator('.task .slot.empty').count(), 2, 'в английском два пустых пропуска');
+    assert.ok(await p.locator('#ok').isDisabled());
+    await answer(p, list[i]);
+    assert.equal(await p.textContent('.fb'), 'Верно! +1');
+    assert.equal(await p.textContent('.tries b'), String(i + 1));
+    if (i < 9) await p.waitForFunction(n => window.__english.state.game.i === n, i + 1); // следующее появляется само
+  }
+  await p.waitForSelector('.result');
+  assert.match(await p.textContent('.score'), /10\s*из 10 очков/);
+  assert.equal(await p.locator('.review li.ok').count(), 10);
+  assert.match(await p.textContent('.review'), new RegExp(S.english(list[0]).replace('.', '\\.')));
+  const h = (await stored(p)).history[0];
+  assert.deepEqual([h.score, h.total, h.points, h.max, h.second], [10, 10, 10, 10, 0]);
+  await p.click('#home');
+  assert.match(await p.textContent('.hist'), /10 из 10/);
+  assert.deepEqual(p.errs, []);
+});
+
+const PLAN = ['ok', 'second', 'wrong', 'ok', 'second', 'second', 'ok', 'ok', 'wrong', 'ok']; // 5 сразу, 3 со второй, 2 нет
+
+test('вторая попытка: 0,5 очка, после двух ошибок — правильное предложение и правило', async () => {
+  const p = await open();
+  await p.click('#start');
+  const list = await items(p);
+  for (let i = 0; i < PLAN.length; i++) {
+    const x = list[i];
+    if (PLAN[i] !== 'ok') {
+      await answer(p, wrong(x, 0));
+      const fb = await p.textContent('.fb.retry');
+      assert.match(fb, /Попробуй ещё раз/);
+      assert.ok(fb.includes(S.english(x, wrong(x, 0))), 'показан неверный вариант');
+      assert.equal(await p.locator('.task .slot.empty').count(), 2, 'пропуски очищены');
+      if (i === 1) {
+        await p.waitForTimeout(400);
+        assert.equal((await state(p)).game.i, 1, 'после ошибки предложение не уходит само');
+        assert.match(await p.textContent('.fb.retry small'), /0,5 очка/);
+      }
+    }
+    if (PLAN[i] === 'wrong') {
+      await answer(p, wrong(x, 1));
+      const fb = await p.textContent('.fb.bad');
+      assert.ok(fb.includes('Правильно: ' + S.english(x)), fb);
+      assert.ok(fb.includes(S.rule(x)), 'правило показано');
+      assert.ok(await p.locator('.opt').first().isDisabled(), 'третьей попытки нет');
+      await p.click('#next');
+    } else {
+      await answer(p, x);
+      if (PLAN[i] === 'second') assert.equal(await p.textContent('.fb'), 'Верно, со второй попытки! +0,5');
+      if (i < PLAN.length - 1) await p.waitForFunction(n => window.__english.state.game.i === n, i + 1);
+    }
+  }
+  await p.waitForSelector('.result');
+  assert.match(await p.textContent('.score'), /6,5\s*из 10 очков/);
+  assert.match(await p.textContent('.result .meta'), /Верно 8 из 10, из них со второй попытки — 3/);
+  assert.deepEqual(await p.locator('.review .mark').allTextContents(), PLAN.map(x => x === 'ok' ? '+1' : x === 'second' ? '+0,5' : '0'));
+  const row3 = await p.textContent('.review li:nth-child(3)');
+  for (const s of [S.english(list[2], wrong(list[2], 0)), S.english(list[2], wrong(list[2], 1)), S.english(list[2])]) assert.ok(row3.includes(s), row3);
+  const h = (await stored(p)).history[0];
+  assert.deepEqual([h.score, h.second, h.points, h.max], [8, 3, 6.5, 10]);
+  await p.click('#again');
+  assert.equal((await state(p)).game.i, 0, '«Ещё раз» — новая игра');
+  assert.deepEqual(p.errs, []);
+});
+
+test('выбор можно поменять до проверки; Enter проверяет', async () => {
+  const p = await open();
+  await p.click('#start');
+  const [x] = await items(p);
+  await p.click('[data-aux="am"]'); await p.click('[data-aux=""]');
+  assert.equal(await p.getAttribute('[data-aux=""]', 'aria-pressed'), 'true');
+  assert.equal(await p.getAttribute('[data-aux="am"]', 'aria-pressed'), 'false');
+  assert.equal(await p.textContent('.task .slot.aux'), '—');
+  assert.ok(await p.locator('#ok').isDisabled(), 'окончание ещё не выбрано');
+  await p.click(`[data-aux="${x.aux}"]`); await p.click(`[data-end="${x.end}"]`);
+  await p.keyboard.press('Enter');
+  assert.equal(await p.textContent('.fb'), 'Верно! +1');
+  assert.deepEqual(p.errs, []);
+});
+
+test('игра продолжается после перезагрузки, ✕ заканчивает её', async () => {
+  const p = await open();
+  await p.click('#start');
+  const list = await items(p);
+  await answer(p, list[0]);
+  await p.waitForFunction(() => window.__english.state.game.i === 1);
+  await answer(p, wrong(list[1]));
+  await p.reload(); await p.waitForFunction(() => window.__english);
+  assert.equal(await p.textContent('.progress span'), 'Предложение 2 из 10');
+  assert.ok(await p.isVisible('.fb.retry'), 'вторая попытка не пропала');
+  await answer(p, wrong(list[1], 1));
+  await p.reload(); await p.waitForFunction(() => window.__english);
+  assert.ok(await p.isVisible('.fb.bad'));
+  await p.click('#next');
+  assert.equal(await p.textContent('.progress span'), 'Предложение 3 из 10');
+  p.once('dialog', d => d.accept());
+  await p.click('#quit');
+  await p.waitForSelector('#start');
+  const s = await stored(p);
+  assert.equal(s.game, null);
+  assert.equal(s.history.length, 0, 'незаконченная игра не попадает в историю');
+  assert.deepEqual(p.errs, []);
+});

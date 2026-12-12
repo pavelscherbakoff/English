@@ -1,0 +1,145 @@
+{
+ "dataVersion": 1,
+ "history": [
+  {
+   "at": 1797090864232,
+   "score": 10,
+   "total": 10,
+   "second": 0,
+   "points": 10,
+   "max": 10
+  }
+ ],
+ "game": {
+  "items": [
+   {
+    "kind": "pcn",
+    "p": 1,
+    "verb": "sing",
+    "ru": "Сейчас ты не поёшь песни.",
+    "subj": "You",
+    "stem": "sing",
+    "rest": "songs now",
+    "aux": "aren't",
+    "end": "ing",
+    "given": {
+     "aux": "aren't",
+     "end": "ing"
+    }
+   },
+   {
+    "kind": "psn",
+    "p": 3,
+    "verb": "go",
+    "ru": "Мы не ходим в парк каждый день.",
+    "subj": "We",
+    "stem": "go",
+    "rest": "to the park every day",
+    "aux": "don't",
+    "end": "",
+    "first": {
+     "aux": "don't",
+     "end": "s"
+    },
+    "given": {
+     "aux": "don't",
+     "end": "es"
+    }
+   },
+   {
+    "kind": "pc",
+    "p": 1,
+    "verb": "help",
+    "ru": "В данный момент ты помогаешь бабушке.",
+    "subj": "You",
+    "stem": "help",
+    "rest": "Grandma at the moment",
+    "aux": "are",
+    "end": "ing",
+    "first": {
+     "aux": "are",
+     "end": ""
+    }
+   },
+   {
+    "kind": "ps",
+    "p": 1,
+    "verb": "read",
+    "ru": "Ты читаешь журнал после школы.",
+    "subj": "You",
+    "stem": "read",
+    "rest": "a magazine after school",
+    "aux": "",
+    "end": ""
+   },
+   {
+    "kind": "ps",
+    "p": 2,
+    "verb": "wash",
+    "ru": "Он моет посуду каждый день.",
+    "subj": "He",
+    "stem": "wash",
+    "rest": "the dishes every day",
+    "aux": "",
+    "end": "es"
+   },
+   {
+    "kind": "psn",
+    "p": 2,
+    "verb": "watch",
+    "ru": "Она не смотрит фильм каждый вечер.",
+    "subj": "She",
+    "stem": "watch",
+    "rest": "a film every evening",
+    "aux": "doesn't",
+    "end": ""
+   },
+   {
+    "kind": "psn",
+    "p": 4,
+    "verb": "help",
+    "ru": "Мои друзья не помогают бабушке каждый день.",
+    "subj": "My friends",
+    "stem": "help",
+    "rest": "Grandma every day",
+    "aux": "don't",
+    "end": ""
+   },
+   {
+    "kind": "pcn",
+    "p": 4,
+    "verb": "read",
+    "ru": "Прямо сейчас мои друзья не читают комиксы.",
+    "subj": "My friends",
+    "stem": "read",
+    "rest": "comics right now",
+    "aux": "aren't",
+    "end": "ing"
+   },
+   {
+    "kind": "pc",
+    "p": 4,
+    "verb": "sing",
+    "ru": "Сейчас мои друзья поют песню.",
+    "subj": "My friends",
+    "stem": "sing",
+    "rest": "a song now",
+    "aux": "are",
+    "end": "ing"
+   },
+   {
+    "kind": "ps",
+    "p": 1,
+    "verb": "walk",
+    "ru": "Ты гуляешь во дворе каждый день.",
+    "subj": "You",
+    "stem": "walk",
+    "rest": "in the yard every day",
+    "aux": "",
+    "end": ""
+   }
+  ],
+  "i": 2,
+  "at": 1797090864516
+ }
+}
