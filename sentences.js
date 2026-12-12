@@ -2,7 +2,8 @@
 // и в Node для тестов (require('./sentences.js')).
 //
 // В каждом английском предложении два пропуска:
-//   aux — слово перед глаголом: '' (ничего), am / is / are, am not / isn't / aren't, don't / doesn't;
+//   aux — слово перед глаголом: '' (ничего), am / is / are, do / does, am not / isn't / aren't, don't / doesn't;
+//         в вопросе этот пропуск стоит в начале предложения, перед подлежащим (Is he playing…? Does she like…?);
 //   end — окончание глагола: '' (ничего), s, es, ing.
 (function (root) {
   'use strict';
@@ -13,8 +14,10 @@
     psn: 'Present Simple, отрицание',
     pc: 'Present Continuous',
     pcn: 'Present Continuous, отрицание',
+    psq: 'Present Simple, вопрос',
+    pcq: 'Present Continuous, вопрос',
   };
-  const AUX = ['', 'am', 'is', 'are', 'am not', "isn't", "aren't", "don't", "doesn't"];
+  const AUX = ['', 'am', 'is', 'are', 'do', 'does', "don't", "doesn't", 'am not', "isn't", "aren't"];
   const END = ['', 's', 'es', 'ing'];
   const COUNT = 10;
   const POINTS = [1, 0.5]; // очки за верный ответ [с первой попытки, со второй]
@@ -76,6 +79,7 @@
     ['on Sundays', 'по воскресеньям'], ['after school', 'после школы']];
   const TIME_NOW = [['now', 'сейчас'], ['right now', 'прямо сейчас'], ['at the moment', 'в данный момент']];
 
+  const KEEP_CAP = new Set(['I', 'Tom', 'Anna']);
   const pick = a => a[Math.floor(Math.random() * a.length)];
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -86,25 +90,31 @@
     if (kind === 'psn') return { aux: third ? "doesn't" : "don't", end: '' };
     if (kind === 'pc') return { aux: be, end: 'ing' };
     if (kind === 'pcn') return { aux: be === 'am' ? 'am not' : be === 'is' ? "isn't" : "aren't", end: 'ing' };
+    if (kind === 'psq') return { aux: third ? 'does' : 'do', end: '' };
+    if (kind === 'pcq') return { aux: be, end: 'ing' };
     throw new Error('unknown kind ' + kind);
   }
 
   // Одно предложение. Всё нужное для показа хранится в нём самом: старая игра откроется, даже если списки изменятся.
   function make(kind) {
     if (!KINDS[kind]) throw new Error('unknown kind ' + kind);
-    const cont = kind === 'pc' || kind === 'pcn', neg = kind === 'psn' || kind === 'pcn';
+    const cont = kind[1] === 'c', neg = kind.endsWith('n'), q = kind.endsWith('q');
     const verb = pick(VERBS.filter(v => !(cont && v.stative)));
     const s = pick(SUBJECTS), [objEn, objRu] = pick(verb.objs);
     const [timeEn, timeRu] = verb.stative ? ['', ''] : pick(cont ? TIME_NOW : TIME_SIMPLE);
     const ruVerb = (neg ? 'не ' : '') + ((cont && verb.ruNow) || verb.ru)[s.p];
-    const ru = cap(cont ? `${timeRu} ${s.ru} ${ruVerb} ${objRu}` : [s.ru, ruVerb, objRu, timeRu].filter(Boolean).join(' ')) + '.';
-    return { kind, p: s.p, verb: verb.en, ru, subj: s.en, stem: verb.en, rest: [objEn, timeEn].filter(Boolean).join(' '),
+    const ru = cap(cont ? `${timeRu} ${s.ru} ${ruVerb} ${objRu}` : [s.ru, ruVerb, objRu, timeRu].filter(Boolean).join(' ')) + (q ? '?' : '.');
+    // в вопросе подлежащее не первое: he, my brother — со строчной; I, Tom, Anna — как есть
+    const subj = q && !KEEP_CAP.has(s.en) ? s.en.charAt(0).toLowerCase() + s.en.slice(1) : s.en;
+    return { kind, ...(q ? { q: true } : {}), p: s.p, verb: verb.en, ru, subj, stem: verb.en, rest: [objEn, timeEn].filter(Boolean).join(' '),
       ...solve(kind, s.p, verb) };
   }
 
   // Английское предложение с ответом a = { aux, end } (по умолчанию — правильным)
+  // В вопросе (it.q) пропуск aux стоит первым: Does he play football?
   function english(it, a = it) {
-    return [it.subj, a.aux, it.stem + a.end, it.rest].filter(Boolean).join(' ') + '.';
+    const words = it.q ? [a.aux, it.subj, it.stem + a.end, it.rest] : [it.subj, a.aux, it.stem + a.end, it.rest];
+    return cap(words.filter(Boolean).join(' ')) + (it.q ? '?' : '.');
   }
   const correct = (it, a) => !!a && a.aux === it.aux && a.end === it.end;
 
@@ -116,11 +126,13 @@
         : 'Present Simple — так бывает регулярно. С I / you / we / they глагол без окончания, am / is / are не нужны.';
     }
     if (it.kind === 'psn') return "Отрицание в Present Simple: don't (I / you / we / they) или doesn't (he / she / it), глагол — без окончания.";
+    if (it.kind === 'psq') return 'Вопрос в Present Simple: в начале Do (I / you / we / they) или Does (he / she / it), глагол — без окончания.';
+    if (it.kind === 'pcq') return 'Вопрос в Present Continuous: в начале Am / Is / Are, глагол с -ing.';
     if (it.kind === 'pc') return 'Present Continuous — то, что происходит сейчас: am / is / are + глагол с -ing.';
     return "Отрицание в Present Continuous: am not / isn't / aren't + глагол с -ing.";
   }
 
-  // Игра: COUNT разных предложений, все четыре вида поровну и вперемешку
+  // Игра: COUNT разных предложений, все виды поровну и вперемешку
   function game(count = COUNT) {
     const kinds = Object.keys(KINDS), plan = [];
     while (plan.length < count) plan.push(...shuffle(kinds.slice()));
@@ -129,7 +141,7 @@
     const seen = new Set(), list = [];
     for (const kind of plan) {
       let it, key;
-      do { it = make(kind); key = it.subj + '|' + it.verb; } while (seen.has(key));
+      do { it = make(kind); key = it.subj.toLowerCase() + '|' + it.verb; } while (seen.has(key));
       seen.add(key);
       list.push(it);
     }

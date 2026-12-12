@@ -1,6 +1,6 @@
 // Present Simple и Present Continuous — тренажёр для начальной школы
 'use strict';
-const VERSION = 1;          // номер выпуска приложения
+const VERSION = 2;          // номер выпуска приложения
 const DATA_VERSION = 1;     // номер версии структуры данных (см. CLAUDE.md)
 const LS_KEY = 'english.v1'; // не менять: по другому ключу старые данные не найдутся
 const HISTORY_MAX = 50;
@@ -143,14 +143,16 @@ function homeView() {
     <section class="card">
       <h2>Как играть</h2>
       <p class="lead">Переведи предложение на английский. В нём два пропуска: <b>перед глаголом</b>
-        (am, is, are, don't, doesn't… или ничего) и <b>окончание глагола</b> (-s, -es, -ing или ничего).</p>
+        (am, is, are, do, does, don't, doesn't… или ничего; в вопросе — в начале) и <b>окончание глагола</b> (-s, -es, -ing или ничего).</p>
       <div class="example">
         <div class="ex-ru">Сейчас он играет в футбол.</div>
         <div class="ex-en">He <u>is</u> play<u>ing</u> football now.</div>
         <div class="ex-ru">Анна не пьёт молоко каждый день.</div>
         <div class="ex-en">Anna <u>doesn't</u> drink<u class="none">—</u> milk every day.</div>
+        <div class="ex-ru">Ты смотришь мультики каждый вечер?</div>
+        <div class="ex-en"><u>Do</u> you watch<u class="none">—</u> cartoons every evening?</div>
       </div>
-      <p class="meta">Present Simple и Present Continuous, утверждения и отрицания — вперемешку.
+      <p class="meta">Present Simple и Present Continuous: утверждения, отрицания и вопросы — вперемешку.
         Если ошибся — можно попробовать ещё раз. Очки: ${fmtPts(POINTS[0])} за ответ с первой попытки, ${fmtPts(POINTS[1])} — со второй.</p>
     </section>
     <button class="btn primary wide big" id="start">Начать · ${COUNT} предложений</button>
@@ -159,14 +161,17 @@ function homeView() {
 
 const label = v => v === '' ? '—' : v;
 // Пропуск в предложении: выбранное слово или пустое место
-function slot(name, val, state) {
-  const txt = val == null ? '' : val === '' ? '—' : esc(val);
+function slot(name, val, state, first) {
+  const txt = val == null ? '' : val === '' ? '—' : esc(first ? val.charAt(0).toUpperCase() + val.slice(1) : val);
   return `<span class="slot ${name} ${val == null ? 'empty' : val === '' ? 'none' : ''} ${state}" data-slot="${name}">${txt}</span>`;
 }
 function sentenceHtml(p) {
   const done = p.given != null, a = done ? p.given : pick;
   const st = done ? (right(p) ? 'ok' : 'bad') : '';
-  return `<span class="w">${esc(p.subj)}</span> ${slot('aux', a.aux, st)} <span class="w">${esc(p.stem)}${slot('end', a.end, st)}</span> <span class="w">${esc(p.rest)}.</span>`;
+  const verb = `<span class="w">${esc(p.stem)}${slot('end', a.end, st)}</span> <span class="w">${esc(p.rest)}${p.q ? '?' : '.'}</span>`;
+  return p.q
+    ? `${slot('aux', a.aux, st, true)} <span class="w">${esc(p.subj)}</span> ${verb}` // вопрос: пропуск — в начале
+    : `<span class="w">${esc(p.subj)}</span> ${slot('aux', a.aux, st)} ${verb}`;
 }
 function dots(g) {
   return `<ol class="dots" aria-label="Предложение ${g.i + 1} из ${g.items.length}">${g.items.map((p, i) =>

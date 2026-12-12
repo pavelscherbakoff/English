@@ -93,6 +93,27 @@ test('выбор можно поменять до проверки; Enter про
   assert.deepEqual(p.errs, []);
 });
 
+test('вопрос: пропуск стоит в начале, слово с заглавной', async () => {
+  const p = await open();
+  await p.click('#start');
+  // первым поставить вопрос Present Simple
+  await p.evaluate(() => {
+    const g = window.__english.state.game;
+    g.items[0] = { kind: 'psq', q: true, p: 2, verb: 'play', ru: 'Он играет в футбол каждый день?', subj: 'he', stem: 'play',
+      rest: 'football every day', aux: 'does', end: '' };
+    window.__english.render();
+  });
+  assert.match(await p.textContent('.task .en'), /^\s*he\s+play\s+football every day\?\s*$/);
+  assert.equal(await p.getAttribute('.task .en > :first-child', 'data-slot'), 'aux', 'пропуск — первым');
+  await p.click('[data-aux="does"]');
+  assert.equal(await p.textContent('.task .slot.aux'), 'Does');
+  await p.click('[data-aux="is"]'); await p.click('[data-end="ing"]'); await p.click('#ok');
+  assert.ok((await p.textContent('.fb.retry')).includes('Is he playing football every day?'));
+  await answer(p, { aux: 'does', end: '' });
+  assert.equal(await p.textContent('.fb'), 'Верно, со второй попытки! +0,5');
+  assert.deepEqual(p.errs, []);
+});
+
 test('игра продолжается после перезагрузки, ✕ заканчивает её', async () => {
   const p = await open();
   await p.click('#start');
