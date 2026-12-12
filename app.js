@@ -1,6 +1,6 @@
 // Present Simple и Present Continuous — тренажёр для начальной школы
 'use strict';
-const VERSION = 2;          // номер выпуска приложения
+const VERSION = 3;          // номер выпуска приложения
 const DATA_VERSION = 1;     // номер версии структуры данных (см. CLAUDE.md)
 const LS_KEY = 'english.v1'; // не менять: по другому ключу старые данные не найдутся
 const HISTORY_MAX = 50;
@@ -78,6 +78,20 @@ const earned = p => right(p) ? POINTS[p.first != null ? 1 : 0] : 0;
 const points = g => g.items.reduce((s, p) => s + earned(p), 0);
 const maxPoints = g => POINTS[0] * g.items.length;
 const ready = () => pick.aux != null && pick.end != null;
+
+// Время и форма предложения: нажатая кнопка сразу подсвечивается зелёным (верно) или красным (неверно).
+// Нажатое хранится в предложении: p.marks = { tense: [...], form: [...] } (поле может отсутствовать). На очки не влияет.
+const TENSES = [['s', 'Present Simple'], ['c', 'Present Continuous']];
+const FORMS = [['p', 'Утверждение'], ['n', 'Отрицание'], ['q', 'Вопрос']];
+const truth = (p, row) => row === 'tense' ? p.kind[1] : (p.kind[2] || 'p');
+const marked = (p, row) => (p.marks && Array.isArray(p.marks[row]) ? p.marks[row] : []);
+function mark(row, val) {
+  const p = current(); if (!p) return;
+  const list = marked(p, row);
+  if (list.includes(truth(p, row)) || list.includes(val)) return; // верный уже найден или уже нажимали
+  p.marks = { tense: marked(p, 'tense'), form: marked(p, 'form'), [row]: [...list, val] };
+  save(); render();
+}
 
 function start() {
   clearTimeout(nextTimer);
@@ -187,6 +201,13 @@ function gameView() {
   const opts = (name, list) => list.map(v =>
     `<button class="opt ${pick[name] === v && !answered ? 'on' : ''}" data-${name}="${esc(v)}" ${answered ? 'disabled' : ''}
       aria-pressed="${pick[name] === v}" ${v === '' ? 'aria-label="ничего"' : ''}>${esc(label(v))}</button>`).join('');
+  const kindRow = (row, list) => {
+    const m = marked(p, row), done = m.includes(truth(p, row));
+    return list.map(([v, name]) => {
+      const st = !m.includes(v) ? '' : v === truth(p, row) ? 'good' : 'wrong';
+      return `<button class="opt kind-opt ${st}" data-${row}="${v}" ${done || st ? 'disabled' : ''}>${name}</button>`;
+    }).join('');
+  };
   const btn = answered
     ? `<button class="btn primary wide big" id="next">${g.i === g.items.length - 1 ? 'Итог' : 'Дальше'} →</button>`
     : `<button class="btn primary wide big" id="ok" ${ready() ? '' : 'disabled'}>Проверить ✓</button>`;
@@ -198,6 +219,10 @@ function gameView() {
         <div class="ru">${esc(p.ru)}</div>
         <div class="en">${sentenceHtml(p)}</div>
         ${fb}
+      </div>
+      <div class="choices kinds">
+        <div class="group"><div class="gl">Время</div><div class="opts tense">${kindRow('tense', TENSES)}</div></div>
+        <div class="group"><div class="gl">Форма</div><div class="opts form">${kindRow('form', FORMS)}</div></div>
       </div>
       <div class="choices">
         <div class="group"><div class="gl">Перед глаголом</div><div class="opts aux">${opts('aux', AUX)}</div></div>
@@ -239,6 +264,8 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
   if (b.dataset.aux != null) return choose('aux', b.dataset.aux);
   if (b.dataset.end != null) return choose('end', b.dataset.end);
+  if (b.dataset.tense) return mark('tense', b.dataset.tense);
+  if (b.dataset.form) return mark('form', b.dataset.form);
   if (b.id === 'ok') return check();
   if (b.id === 'next') return next();
   if (b.id === 'start' || b.id === 'again') return start();

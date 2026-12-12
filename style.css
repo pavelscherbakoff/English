@@ -98,7 +98,7 @@ main{max-width:560px;margin:0 auto;padding:16px 16px calc(24px + env(safe-area-i
 .good{color:var(--green)}
 
 /* Игра */
-.play{display:flex;flex-direction:column;gap:12px;min-height:calc(100dvh - 64px - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.play{display:flex;flex-direction:column;gap:10px;min-height:calc(100dvh - 64px - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 .progress{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted);font-size:14px}
 .progress b{color:var(--ink)}
 /* Очки за игру */
@@ -110,7 +110,7 @@ main{max-width:560px;margin:0 auto;padding:16px 16px calc(24px + env(safe-area-i
 .dots li.ok{background:var(--green)}
 .dots li.ok2{background:color-mix(in srgb,var(--green) 55%,var(--amber))}
 .dots li.bad{background:var(--tomato)}
-.task{background:var(--card);border:1px solid var(--line-2);border-radius:20px;box-shadow:var(--sh-2);padding:14px 16px 12px;
+.task{background:var(--card);border:1px solid var(--line-2);border-radius:20px;box-shadow:var(--sh-2);padding:12px 14px 10px;
   display:flex;flex-direction:column;align-items:center;flex:1;justify-content:center}
 .fb{min-height:28px;margin-top:10px;font-size:18px;font-weight:600;text-align:center}
 .fb.hint{font-size:15px;font-weight:500;color:var(--muted)}
@@ -137,7 +137,7 @@ main{max-width:560px;margin:0 auto;padding:16px 16px calc(24px + env(safe-area-i
 
 /* Предложение */
 .task .ru{font-size:clamp(19px,5.4vw,23px);font-weight:600;text-align:center;line-height:1.3}
-.task .en{margin-top:16px;font-size:clamp(22px,6.6vw,28px);font-weight:600;text-align:center;line-height:1.9;color:var(--ink-2)}
+.task .en{margin-top:10px;font-size:clamp(22px,6.6vw,28px);font-weight:600;text-align:center;line-height:1.9;color:var(--ink-2)}
 .slot{display:inline-block;min-width:2.6em;padding:0 8px;border-radius:10px;line-height:1.35;vertical-align:baseline;
   background:var(--soft);color:var(--accent);border:2px solid var(--accent-3);text-align:center}
 .slot.end{min-width:1.9em;margin-left:2px}
@@ -151,16 +151,24 @@ main{max-width:560px;margin:0 auto;padding:16px 16px calc(24px + env(safe-area-i
 
 /* Варианты для пропусков */
 .choices{display:grid;gap:10px}
-.gl{font-size:13px;color:var(--muted);margin:0 0 5px 2px;font-weight:600}
+.gl{font-size:13px;color:var(--muted);margin:0 0 4px 2px;font-weight:600}
 .opts{display:grid;gap:7px}
 .opts.aux{grid-template-columns:repeat(4,1fr)}
 .opts.end{grid-template-columns:repeat(4,1fr)}
-.opt{min-height:clamp(42px,6.2dvh,52px);border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);
+.opt{min-height:clamp(40px,5.4dvh,52px);border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);
   font-size:18px;font-weight:600;cursor:pointer;box-shadow:var(--sh-1),var(--hi);touch-action:manipulation;transition:transform .08s,background .1s;padding:0 4px}
 .opt:active:not(:disabled){transform:scale(.95);background:var(--soft)}
 .opt.on{background:var(--btn);color:#fff;border-color:transparent}
 .opt:disabled{opacity:.4;cursor:default}
 .play .btn.big{margin:0}
+/* Время и форма: 2 кнопки в первом ряду, 3 во втором; верно — зелёная, неверно — красная */
+.choices.kinds{gap:8px}
+.opts.tense{grid-template-columns:repeat(2,1fr)}
+.opts.form{grid-template-columns:repeat(3,1fr)}
+.opt.kind-opt{min-height:clamp(36px,4.8dvh,46px);font-size:15px}
+.opt.kind-opt:disabled{opacity:.55}
+.opt.good,.opt.good:disabled{background:var(--green);color:#fff;border-color:transparent;opacity:1}
+.opt.wrong,.opt.wrong:disabled{background:var(--tomato);color:#fff;border-color:transparent;opacity:1}
 
 /* Итог */
 .result{text-align:center;padding:22px 16px}

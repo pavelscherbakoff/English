@@ -57,7 +57,7 @@ test('вторая попытка: 0,5 очка, после двух ошибо�
       const fb = await p.textContent('.fb.bad');
       assert.ok(fb.includes('Правильно: ' + S.english(x)), fb);
       assert.ok(fb.includes(S.rule(x)), 'правило показано');
-      assert.ok(await p.locator('.opt').first().isDisabled(), 'третьей попытки нет');
+      assert.ok(await p.locator('.opts.aux .opt').first().isDisabled(), 'третьей попытки нет');
       await p.click('#next');
     } else {
       await answer(p, x);
@@ -135,5 +135,35 @@ test('игра продолжается после перезагрузки, ✕
   const s = await stored(p);
   assert.equal(s.game, null);
   assert.equal(s.history.length, 0, 'незаконченная игра не попадает в историю');
+  assert.deepEqual(p.errs, []);
+});
+
+test('время и форма: 2 + 3 кнопки, верная — зелёная, неверная — красная, сохраняется', async () => {
+  const p = await open();
+  await p.click('#start');
+  await p.evaluate(() => {
+    const g = window.__english.state.game;
+    g.items[0] = { kind: 'pcn', p: 2, verb: 'play', ru: 'Сейчас он не играет в футбол.', subj: 'He', stem: 'play',
+      rest: 'football now', aux: "isn't", end: 'ing' };
+    window.__english.render();
+  });
+  assert.deepEqual(await p.locator('.opts.tense .opt').allTextContents(), ['Present Simple', 'Present Continuous']);
+  assert.deepEqual(await p.locator('.opts.form .opt').allTextContents(), ['Утверждение', 'Отрицание', 'Вопрос']);
+  await p.click('[data-tense="s"]');
+  assert.match(await p.getAttribute('[data-tense="s"]', 'class'), /\bwrong\b/);
+  assert.ok(!(await p.locator('[data-tense="c"]').isDisabled()), 'можно попробовать ещё');
+  await p.click('[data-tense="c"]');
+  assert.match(await p.getAttribute('[data-tense="c"]', 'class'), /\bgood\b/);
+  await p.click('[data-form="n"]');
+  assert.match(await p.getAttribute('[data-form="n"]', 'class'), /\bgood\b/);
+  assert.ok(await p.locator('[data-form="q"]').isDisabled(), 'верный найден — ряд закрыт');
+  const bg = await p.$eval('[data-form="n"]', e => getComputedStyle(e).backgroundColor);
+  assert.equal(bg, 'rgb(47, 138, 76)', 'зелёная');
+  assert.equal(await p.$eval('[data-tense="s"]', e => getComputedStyle(e).backgroundColor), 'rgb(207, 79, 60)', 'красная');
+  await p.reload(); await p.waitForFunction(() => window.__english);
+  assert.match(await p.getAttribute('[data-tense="s"]', 'class'), /\bwrong\b/, 'после перезагрузки на месте');
+  // на очки не влияет
+  await answer(p, { aux: "isn't", end: 'ing' });
+  assert.equal(await p.textContent('.fb'), 'Верно! +1');
   assert.deepEqual(p.errs, []);
 });
