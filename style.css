@@ -153,7 +153,7 @@ main{max-width:560px;margin:0 auto;padding:16px 16px calc(24px + env(safe-area-i
 .choices{display:grid;gap:10px}
 .gl{font-size:13px;color:var(--muted);margin:0 0 4px 2px;font-weight:600}
 .opts{display:grid;gap:7px}
-.opts.aux{grid-template-columns:repeat(4,1fr)}
+.opts.aux{grid-template-columns:repeat(4,1fr);margin-top:6px}
 .opts.end{grid-template-columns:repeat(4,1fr)}
 .opt{min-height:clamp(40px,5.4dvh,52px);border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);
   font-size:18px;font-weight:600;cursor:pointer;box-shadow:var(--sh-1),var(--hi);touch-action:manipulation;transition:transform .08s,background .1s;padding:0 4px}

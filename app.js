@@ -1,6 +1,6 @@
 // Present Simple и Present Continuous — тренажёр для начальной школы
 'use strict';
-const VERSION = 3;          // номер выпуска приложения
+const VERSION = 4;          // номер выпуска приложения
 const DATA_VERSION = 1;     // номер версии структуры данных (см. CLAUDE.md)
 const LS_KEY = 'english.v1'; // не менять: по другому ключу старые данные не найдутся
 const HISTORY_MAX = 50;
@@ -225,7 +225,7 @@ function gameView() {
         <div class="group"><div class="gl">Форма</div><div class="opts form">${kindRow('form', FORMS)}</div></div>
       </div>
       <div class="choices">
-        <div class="group"><div class="gl">Перед глаголом</div><div class="opts aux">${opts('aux', AUX)}</div></div>
+        <div class="group"><div class="opts aux" aria-label="Слово перед глаголом">${opts('aux', AUX)}</div></div>
         <div class="group"><div class="gl">Окончание глагола</div><div class="opts end">${opts('end', END)}</div></div>
       </div>
       ${btn}
