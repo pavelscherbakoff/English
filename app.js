@@ -1,6 +1,6 @@
 // Present Simple и Present Continuous — тренажёр для начальной школы
 'use strict';
-const VERSION = 4;          // номер выпуска приложения
+const VERSION = 5;          // номер выпуска приложения
 const DATA_VERSION = 1;     // номер версии структуры данных (см. CLAUDE.md)
 const LS_KEY = 'english.v1'; // не менять: по другому ключу старые данные не найдутся
 const HISTORY_MAX = 50;
@@ -204,7 +204,8 @@ function gameView() {
   const kindRow = (row, list) => {
     const m = marked(p, row), done = m.includes(truth(p, row));
     return list.map(([v, name]) => {
-      const st = !m.includes(v) ? '' : v === truth(p, row) ? 'good' : 'wrong';
+      // после верного ответа неверные снова обычного цвета
+      const st = !m.includes(v) ? '' : v === truth(p, row) ? 'good' : done ? '' : 'wrong';
       return `<button class="opt kind-opt ${st}" data-${row}="${v}" ${done || st ? 'disabled' : ''}>${name}</button>`;
     }).join('');
   };

@@ -152,16 +152,23 @@ test('время и форма: 2 + 3 кнопки, верная — зелён�
   await p.click('[data-tense="s"]');
   assert.match(await p.getAttribute('[data-tense="s"]', 'class'), /\bwrong\b/);
   assert.ok(!(await p.locator('[data-tense="c"]').isDisabled()), 'можно попробовать ещё');
+  assert.equal(await p.$eval('[data-tense="s"]', e => getComputedStyle(e).backgroundColor), 'rgb(207, 79, 60)', 'красная');
   await p.click('[data-tense="c"]');
   assert.match(await p.getAttribute('[data-tense="c"]', 'class'), /\bgood\b/);
+  assert.doesNotMatch(await p.getAttribute('[data-tense="s"]', 'class'), /\bwrong\b/, 'после верного красная снова обычная');
+  await p.click('[data-form="q"]');
+  assert.match(await p.getAttribute('[data-form="q"]', 'class'), /\bwrong\b/);
+  await p.reload(); await p.waitForFunction(() => window.__english);
+  assert.match(await p.getAttribute('[data-form="q"]', 'class'), /\bwrong\b/, 'после перезагрузки на месте');
   await p.click('[data-form="n"]');
   assert.match(await p.getAttribute('[data-form="n"]', 'class'), /\bgood\b/);
   assert.ok(await p.locator('[data-form="q"]').isDisabled(), 'верный найден — ряд закрыт');
   const bg = await p.$eval('[data-form="n"]', e => getComputedStyle(e).backgroundColor);
   assert.equal(bg, 'rgb(47, 138, 76)', 'зелёная');
-  assert.equal(await p.$eval('[data-tense="s"]', e => getComputedStyle(e).backgroundColor), 'rgb(207, 79, 60)', 'красная');
+  assert.doesNotMatch(await p.getAttribute('[data-form="q"]', 'class'), /\bwrong\b/);
   await p.reload(); await p.waitForFunction(() => window.__english);
-  assert.match(await p.getAttribute('[data-tense="s"]', 'class'), /\bwrong\b/, 'после перезагрузки на месте');
+  assert.match(await p.getAttribute('[data-tense="c"]', 'class'), /\bgood\b/, 'после перезагрузки на месте');
+  assert.doesNotMatch(await p.getAttribute('[data-tense="s"]', 'class'), /\bwrong\b/);
   // на очки не влияет
   await answer(p, { aux: "isn't", end: 'ing' });
   assert.equal(await p.textContent('.fb'), 'Верно! +1');
